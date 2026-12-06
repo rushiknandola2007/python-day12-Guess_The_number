@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Guessing Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0d1117;
+      color: #c9d1d9;
+      font-family: "Courier New", Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 28px;
+      max-width: 780px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    pre.ascii-logo {
+      color: #58a6ff;
+      font-size: clamp(5.5px, 1.15vw, 9.5px);
+      line-height: 1.15;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      user-select: none;
+    }
+
+    h1 {
+      color: #f0f6fc;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      color: #8b949e;
+      margin-bottom: 22px;
+      font-size: 0.95rem;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    button {
+      background-color: #21262d;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background-color: #30363d;
+      border-color: #8b949e;
+    }
+
+    button.primary {
+      background-color: #238636;
+      border-color: #2ea043;
+      font-weight: bold;
+    }
+
+    button.primary:hover {
+      background-color: #2ea043;
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    input[type="number"] {
+      background-color: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      width: 140px;
+      text-align: center;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    .attempts {
+      font-size: 1rem;
+      color: #d29922;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .feedback {
+      min-height: 48px;
+      font-size: 1.05rem;
+      margin: 14px 0;
+      line-height: 1.5;
+    }
+
+    .win {
+      color: #3fb950;
+      font-weight: bold;
+    }
+
+    .lose {
+      color: #f85149;
+      font-weight: bold;
+    }
+
+    .hint {
+      color: #79c0ff;
+    }
+
+    .history {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <pre class="ascii-logo">
+ _______           _______  _______  _______   _________          _______    _                 _______  ______   _______  _______ 
+(  ____ \|\     /|(  ____ \(  ____ \(  ____ \  \__   __/|\     /|(  ____ \  ( (    /||\     /|(       )(  ___ \ (  ____ \(  ____ )
+| (    \/| )   ( || (    \/| (    \/| (    \/     ) (   | )   ( || (    \/  |  \  ( || )   ( || () () || (   ) )| (    \/| (    )|
+| |      | |   | || (__    | (_____ | (_____      | |   | (___) || (__      |   \ | || |   | || || || || (__/ / | (__    | (____)|
+| | ____ | |   | ||  __)   (_____  )(_____  )     | |   |  ___  ||  __)     | (\ \) || |   | || |(_)| ||  __ (  |  __)   |     __)
+| | \_  )| |   | || (            ) |      ) |     | |   | (   ) || (        | | \   || |   | || |   | || (  \ \ | (      | (\ (   
+| (___) || (___) || (____/\/\____) |/\____) |     | |   | )   ( || (____/\  | )  \  || (___) || )   ( || )___) )| (____/\| ) \ \__
+(_______)(_______)(_______/\_______)\_______)     )_(   |/     \|(_______/  |/    )_)(_______)|/     \||/ \___/ (_______/|/   \__/
+    </pre>
+
+    <h1>Welcome to the Number Guessing Game!</h1>
+    <p class="subtitle">I'm thinking of a number between 1 and 100.</p>
+
+    <!-- Difficulty Selection Screen -->
+    <div id="setup-screen">
+      <p style="margin-bottom: 14px;">Choose a difficulty:</p>
+      <div class="btn-group">
+        <button class="primary" onclick="startGame(10)">Easy (10 attempts)</button>
+        <button onclick="startGame(5)">Hard (5 attempts)</button>
+      </div>
+    </div>
+
+    <!-- Active Gameplay Screen -->
+    <div id="game-screen" class="hidden">
+      <div class="attempts" id="attempts-display"></div>
+
+      <div class="input-row" id="guess-controls">
+        <input type="number" id="guess-input" min="1" max="100" placeholder="1 - 100" />
+        <button class="primary" onclick="makeGuess()">Guess</button>
+      </div>
+
+      <div class="feedback" id="feedback-display"></div>
+      <div class="history" id="history-display"></div>
+
+      <div class="btn-group hidden" id="replay-controls" style="margin-top: 18px;">
+        <button class="primary" onclick="resetToMenu()">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let randomNumber = 0;
+    let attempts = 0;
+    let pastGuesses = [];
+
+    const setupScreen = document.getElementById("setup-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const attemptsDisplay = document.getElementById("attempts-display");
+    const feedbackDisplay = document.getElementById("feedback-display");
+    const historyDisplay = document.getElementById("history-display");
+    const guessInput = document.getElementById("guess-input");
+    const guessControls = document.getElementById("guess-controls");
+    const replayControls = document.getElementById("replay-controls");
+
+    function startGame(maxAttempts) {
+      randomNumber = Math.floor(Math.random() * 100) + 1;
+      attempts = maxAttempts;
+      pastGuesses = [];
+
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      guessControls.classList.remove("hidden");
+      replayControls.classList.add("hidden");
+
+      feedbackDisplay.innerHTML = "";
+      historyDisplay.textContent = "";
+      guessInput.value = "";
+      updateAttemptsText();
+      guessInput.focus();
+    }
+
+    function updateAttemptsText() {
+      attemptsDisplay.textContent = `You have ${attempts} attempt${attempts === 1 ? "" : "s"} remaining to guess the number.`;
+    }
+
+    function makeGuess() {
+      const guess = Number(guessInput.value);
+
+      if (!guess || guess < 1 || guess > 100 || !Number.isInteger(guess)) {
+        feedbackDisplay.innerHTML = `<span class="lose">Please enter a whole number between 1 and 100.</span>`;
+        return;
+      }
+
+      attempts -= 1;
+      pastGuesses.push(guess);
+      historyDisplay.textContent = `Previous guesses: ${pastGuesses.join(", ")}`;
+      guessInput.value = "";
+
+      if (guess === randomNumber) {
+        feedbackDisplay.innerHTML = `<span class="win">You guessed the number! The answer was ${randomNumber}.</span>`;
+        endRound();
+        return;
+      }
+
+      if (attempts === 0) {
+        attemptsDisplay.textContent = "You have 0 attempts remaining.";
+        feedbackDisplay.innerHTML = `<span class="lose">You ran out of attempts, the number was ${randomNumber}.</span>`;
+        endRound();
+        return;
+      }
+
+      updateAttemptsText();
+      const direction = guess < randomNumber ? "too low" : "too high";
+      feedbackDisplay.innerHTML = `<span class="hint">Your guess is ${direction}.<br>Guess Again!</span>`;
+      guessInput.focus();
+    }
+
+    function endRound() {
+      guessControls.classList.add("hidden");
+      replayControls.classList.remove("hidden");
+    }
+
+    function resetToMenu() {
+      gameScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+    }
+
+    // Allow pressing Enter key to submit a guess
+    guessInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        makeGuess();
+      }
+    });
+  </script>
+</body>
+</html>
